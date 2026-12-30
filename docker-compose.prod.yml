@@ -1,0 +1,97 @@
+# Production stack for cinema_ticketing.
+#
+# Differences to docker-compose_template.yml (which is for local development):
+# - gunicorn instead of Django's development server
+# - database and broker ports are NOT published (only web on localhost)
+# - pinned broker image, healthchecks, restart policies
+# - flower intentionally left out (see docker-compose_template.yml)
+#
+# Configuration:
+# - Application settings are read from code/cinema_tickets/.env
+#   (USE_POSTGRES=True, POSTGRES_HOST=db, POSTGRES_PORT=5432 for the bundled
+#   database - or USE_MYSQL=True with your own MariaDB/MySQL host; in that
+#   case remove the "db" service and its depends_on entries).
+# - Broker credentials come from RABBITMQ_USER / RABBITMQ_PASS / RABBITMQ_VHOST
+#   (environment or a .env file next to this compose file) and are wired into
+#   CELERY_BROKER_URL automatically.
+# - Initialize the database once BEFORE the first start (the celery beat
+#   process needs the migration tables when it boots):
+#     docker compose -f docker-compose.prod.yml run --rm web python manage.py makemigrations
+#     docker compose -f docker-compose.prod.yml run --rm web python manage.py migrate
+#     docker compose -f docker-compose.prod.yml run --rm web python manage.py create_groups
+#   then start the stack, collect static files once and serve ./static and
+#   ./media through your reverse proxy:
+#     docker compose -f docker-compose.prod.yml up -d --build
+#     docker compose -f docker-compose.prod.yml exec web python manage.py collectstatic
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: code/cinema_tickets/.env
+    environment:
+      CELERY_BROKER_URL: amqp://${RABBITMQ_USER:?set RABBITMQ_USER}:${RABBITMQ_PASS:?set RABBITMQ_PASS}@broker:5672/${RABBITMQ_VHOST:-cinema}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./code:/app
+      - ./static:/app/static
+      - ./media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  celery:
+    build: .
+    restart: unless-stopped
+    command: celery -A cinema_tickets worker --beat -l info
+    env_file: code/cinema_tickets/.env
+    environment:
+      CELERY_BROKER_URL: amqp://${RABBITMQ_USER:?set RABBITMQ_USER}:${RABBITMQ_PASS:?set RABBITMQ_PASS}@broker:5672/${RABBITMQ_VHOST:-cinema}
+    volumes:
+      - ./code:/app
+      - ./media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    env_file: code/cinema_tickets/.env
+    volumes:
+      # postgres 18+ images expect the mount at /var/lib/postgresql and keep
+      # the data in a major-version subdirectory (./data/postgres/18/docker)
+      - ./data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  broker:
+    image: rabbitmq:4.4-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?set RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:?set RABBITMQ_PASS}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-cinema}
+    volumes:
+      - ./data/rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s

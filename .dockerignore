@@ -1,0 +1,8 @@
+.git
+.github
+data/
+static/
+media/
+**/.env
+**/db.sqlite3
+**/__pycache__
