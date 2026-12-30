@@ -5,6 +5,7 @@ celery[rabbitmq] # For handling asynchronous tasks
 django-celery-results # For storing Celery task results in Django database
 django-celery-beat # For storing Celery beat schedules in Django database
 flower # For monitoring Celery tasks
+gunicorn # For serving the application in production
 
 psycopg2  # For PostgreSQL
 

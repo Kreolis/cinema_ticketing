@@ -203,6 +203,29 @@ Make sure that RabbitMQ is running before starting the Celery worker.
 
 ---
 
+## 🚢 Production Deployment
+
+The `Dockerfile` runs the application with `gunicorn` by default. For a production deployment behind a reverse proxy (Apache/nginx):
+
+1. Set `DJANGO_DEBUG=False`, `ALLOWED_HOSTS` and, for payment gateways, `PAYMENT_HOST` (see the `.env` documentation above).
+2. Collect static files once (they are served by the reverse proxy, not by gunicorn):
+
+   ```bash
+   python manage.py collectstatic
+   ```
+
+3. Apply migrations and set up the groups once (see sections 5.1/5.2 above).
+4. Run the image; it serves the application on port 8000:
+
+   ```bash
+   docker build -t cinema_ticketing .
+   docker run --env-file code/cinema_tickets/.env -p 127.0.0.1:8000:8000 cinema_ticketing
+   ```
+
+   Only publish the port on localhost and let the reverse proxy handle TLS.
+
+---
+
 ## 📄 Usage
 
 ### Accessing the Site
