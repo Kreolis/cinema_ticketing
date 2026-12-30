@@ -107,6 +107,19 @@ if config('USE_POSTGRES', default=False, cast=bool):
         }
     }
 
+elif config('USE_MYSQL', default=False, cast=bool):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': config('MYSQL_DATABASE'),
+            'USER': config('MYSQL_USER'),
+            'PASSWORD': config('MYSQL_PASSWORD'),
+            'HOST': config('MYSQL_HOST'),
+            'PORT': config('MYSQL_PORT'),
+            'OPTIONS': {'charset': 'utf8mb4'},
+        }
+    }
+
 else:
     DATABASES = {
         'default': {

@@ -7,6 +7,7 @@ django-celery-beat # For storing Celery beat schedules in Django database
 flower # For monitoring Celery tasks
 
 psycopg2  # For PostgreSQL
+mysqlclient  # For MySQL/MariaDB
 
 django-simple-captcha # For captcha
 
