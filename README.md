@@ -150,6 +150,16 @@ If you want to use a postgres database set `USE_POSTGRES` to `True` and add the 
   POSTGRES_PORT=your-db-port
 ```
 
+If you want to use a MariaDB/MySQL database instead, set `USE_MYSQL` to `True` and add the following variables (a `utf8mb4` connection charset is configured automatically):
+
+```bash
+  MYSQL_DATABASE=your-db-name
+  MYSQL_USER=your-db-user
+  MYSQL_PASSWORD=your-db-password
+  MYSQL_HOST=your-db-host
+  MYSQL_PORT=your-db-port
+```
+
 Depending on your setup you might also want to change the `CELERY_BROKER_URL` and `CELERY_RESULT_BACKEND` variables to match your RabbitMQ configuration.
 
 ```bash
