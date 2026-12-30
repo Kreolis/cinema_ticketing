@@ -164,6 +164,18 @@ Additionally, add flower credentials for monitoring celery tasks:
   FLOWER_PASSWORD='your-flower-password'
 ```
 
+When running the application behind a reverse proxy (e.g. Apache or nginx) in production, additionally set:
+
+```bash
+  PAYMENT_HOST=your-hostname:443
+  PAYMENT_PROTOCOL=https
+  CSRF_TRUSTED_ORIGINS=https://your-hostname
+  SECURE_PROXY_SSL_HEADER=HTTP_X_FORWARDED_PROTO,https
+```
+
+`PAYMENT_HOST` is the public host django-payments uses for callbacks and webhooks - external
+payment providers must be able to reach it, so `localhost` only works for local development.
+
 ### 5.1 Apply Migrations
 
 ```bash

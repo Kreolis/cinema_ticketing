@@ -34,6 +34,18 @@ DEBUG = config('DJANGO_DEBUG', default=False, cast=bool)
 if config('ALLOWED_HOSTS', default=None):
     ALLOWED_HOSTS = config('ALLOWED_HOSTS').split(',')
 
+# Origins that are allowed for unsafe (POST) requests, needed when running
+# behind a HTTPS reverse proxy (Django 4+ checks the Origin header scheme).
+# Comma-separated, e.g. "https://tickets.example.org"
+if config('CSRF_TRUSTED_ORIGINS', default=None):
+    CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS').split(',')
+
+# Header/value pair that signals the proxy terminated TLS, e.g.
+# "HTTP_X_FORWARDED_PROTO,https" - otherwise Django generates http:// URLs
+# behind a reverse proxy and misjudges request security.
+if config('SECURE_PROXY_SSL_HEADER', default=None):
+    SECURE_PROXY_SSL_HEADER = tuple(config('SECURE_PROXY_SSL_HEADER').split(','))
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -241,8 +253,11 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='your-email@example.co
 #
 # Keep in mind that if you use `localhost`, external servers won't be
 # able to reach you for webhook notifications.
-PAYMENT_HOST = 'localhost:8000'
-#PAYMENT_PROTOCOL = 'https'
+PAYMENT_HOST = config('PAYMENT_HOST', default='localhost:8000')
+# Protocol used for payment callbacks ("https" or "http").
+# Defaults to `not settings.DEBUG` if unset (see PAYMENT_USES_SSL below).
+if config('PAYMENT_PROTOCOL', default=None):
+    PAYMENT_PROTOCOL = config('PAYMENT_PROTOCOL')
 
 # Whether to use TLS (HTTPS). If false, will use plain-text HTTP.
 # Defaults to ``not settings.DEBUG``.
