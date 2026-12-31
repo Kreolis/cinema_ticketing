@@ -246,6 +246,20 @@ The `Dockerfile` runs the application with `gunicorn` by default. For a producti
 
    Only publish the port on localhost and let the reverse proxy handle TLS.
 
+For a full stack, `docker-compose.prod.yml` provides a hardened setup
+(gunicorn, pinned broker image, healthchecks, database and broker ports not
+published). Broker credentials are configured via `RABBITMQ_USER`,
+`RABBITMQ_PASS` and `RABBITMQ_VHOST` (environment or a `.env` file next to the
+compose file), everything else lives in `code/cinema_tickets/.env`:
+
+```bash
+   docker compose -f docker-compose.prod.yml run --rm web python manage.py makemigrations
+   docker compose -f docker-compose.prod.yml run --rm web python manage.py migrate
+   docker compose -f docker-compose.prod.yml run --rm web python manage.py create_groups
+   docker compose -f docker-compose.prod.yml up -d --build
+   docker compose -f docker-compose.prod.yml exec web python manage.py collectstatic
+```
+
 ---
 
 ## 📄 Usage
