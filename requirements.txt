@@ -4,7 +4,7 @@
 
 python-decouple==3.8 # For handling environment variables
 
-django==6.0.11 # Django framework
+django==6.1.4 # Django framework
 celery[rabbitmq]==5.7.0 # For handling asynchronous tasks
 django-celery-results==2.6.0 # For storing Celery task results in Django database
 django-celery-beat==2.9.0 # For storing Celery beat schedules in Django database
