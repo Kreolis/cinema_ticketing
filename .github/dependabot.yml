@@ -1,0 +1,20 @@
+# Dependabot keeps the pinned dependencies fresh by opening update PRs.
+# CI runs on every PR, so each bump is test-validated before it merges.
+# Minor and patch updates are grouped into one PR per month; major version
+# bumps get their own PR so they can be reviewed with more care.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

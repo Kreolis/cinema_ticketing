@@ -1,23 +1,66 @@
-python-decouple # For handling environment variables
+# Direct dependencies are pinned to exact versions for reproducible builds.
+# Updates arrive as Dependabot pull requests (.github/dependabot.yml) and are
+# validated by CI before merging. Transitive dependencies follow at the end.
 
-django>=5.2 # Django framework
-celery[rabbitmq] # For handling asynchronous tasks
-django-celery-results # For storing Celery task results in Django database
-django-celery-beat # For storing Celery beat schedules in Django database
-flower # For monitoring Celery tasks
-gunicorn # For serving the application in production
+python-decouple==3.8 # For handling environment variables
 
-psycopg2  # For PostgreSQL
-mysqlclient  # For MySQL/MariaDB
+django==6.0.11 # Django framework
+celery[rabbitmq]==5.7.0 # For handling asynchronous tasks
+django-celery-results==2.6.0 # For storing Celery task results in Django database
+django-celery-beat==2.9.0 # For storing Celery beat schedules in Django database
+flower==2.2.0 # For monitoring Celery tasks
+gunicorn==27.0.1 # For serving the application in production
 
-django-simple-captcha # For captcha
+psycopg2==2.9.13  # For PostgreSQL
+mysqlclient==2.3.2  # For MySQL/MariaDB
 
-django-rosetta # translation managment
-django-payments # For handling payments
+django-simple-captcha==0.8.0 # For captcha
 
-iso3166 # For handling country codes
+django-rosetta==0.10.4 # translation managment
+django-payments==4.1.0 # For handling payments
 
-fpdf2 # For generating PDF files
-qrcode[pil] # For generating QR codes
+iso3166==3.0.0 # For handling country codes
 
-django-bootstrap5 # For using Bootstrap 5 in Django templates
+fpdf2==2.9.0 # For generating PDF files
+qrcode[pil]==8.3.1 # For generating QR codes
+
+django-bootstrap5==26.4 # For using Bootstrap 5 in Django templates
+
+# Transitive dependencies (pip freeze of the direct dependencies above),
+# pinned so that CI and production installs resolve to the same set.
+
+amqp==5.4.2
+asgiref==3.14.0
+billiard==4.3.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+click-didyoumean==0.3.1
+click-plugins==1.1.1.2
+click-repl==0.4.1
+cron-descriptor==1.4.5
+django-phonenumber-field==9.1.0
+django-ranged-response==0.2.0
+django-timezone-field==7.2.2
+fonttools==4.69.1
+humanize==4.17.0
+idna==3.22
+kombu==5.7.0
+phonenumberslite==9.0.46
+pillow==13.0.0
+polib==1.2.0
+prometheus_client==0.27.0
+prompt_toolkit==3.0.53
+python-crontab==3.4.0
+python-dateutil==2.9.0.post0
+pytz==2026.6
+requests==2.34.2
+six==1.17.0
+sqlparse==0.6.1
+tornado==6.6.2
+typing_extensions==4.16.0
+tzdata==2026.6
+tzlocal==5.4.5
+urllib3==2.8.1
+vine==5.1.0
+wcwidth==0.9.7
